@@ -392,7 +392,7 @@ class FGCLIPModel(CLIPModel):
             box_infos = box_infos.reshape(bs, -1, box_size)
             original_bboxes = self._denormalize_boxes(box_infos, feature_map)
             x_rois = roi_align(feature_map.type(torch.float32), original_bboxes, (1, 1), 1.0, -1, True)[..., 0, 0]
-            bbox_vision_outputs = x_rois.type(torch.bfloat16)
+            bbox_vision_outputs = x_rois.to(dtype=self.text_projection.weight.dtype)
 
             bbox_text_outputs = self.text_model(
                     input_ids=box_texts,
@@ -417,7 +417,7 @@ class FGCLIPModel(CLIPModel):
             original_bboxes = self._denormalize_boxes(hard_infos, feature_map)
             x_rois = roi_align(feature_map.type(torch.float32), original_bboxes, (1, 1), 1.0, -1, True)[..., 0, 0]
 
-            hard_bbox_image_embeds = x_rois.type(torch.bfloat16)
+            hard_bbox_image_embeds = x_rois.to(dtype=self.text_projection.weight.dtype)
             hard_bbox_image_embeds = hard_bbox_image_embeds / hard_bbox_image_embeds.norm(p=2, dim=-1, keepdim=True)
 
             hard_bbox_text_outputs = self.text_model(
